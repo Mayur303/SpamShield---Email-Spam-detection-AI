@@ -1,0 +1,22 @@
+# ═══════════════════════════════════════════
+# SpamShield AI — Python Dependencies
+# ═══════════════════════════════════════════
+
+# Web Framework
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+
+# ML / NLP
+torch>=2.0.0
+transformers==4.51.3
+datasets==3.6.0
+scikit-learn==1.6.1
+
+# Text Preprocessing
+nltk==3.9.1
+
+# Data
+pandas==2.2.3
+
+# CORS
+python-multipart==0.0.20

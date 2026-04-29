@@ -1,0 +1,21 @@
+# Large Files (Crucial)
+emails.csv
+model/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+venv/
+env/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# NLTK data (if any downloaded in local path)
+nltk_data/
+
+# Log files
+*.log

@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpamShield AI — Intelligent Email Spam Detection</title>
+  <meta name="description" content="AI-powered spam detection using BERT NLP models with lemmatization and tokenization analysis." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Particle Background -->
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <div class="app-layout">
+    <!-- ═══════════════ SIDEBAR ═══════════════ -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-glow"></div>
+      <div class="sidebar-header">
+        <div class="logo-wrapper">
+          <div class="logo-icon" id="logo-icon">
+            <svg viewBox="0 0 32 32" fill="none">
+              <rect x="2" y="6" width="28" height="20" rx="3" stroke="currentColor" stroke-width="2"/>
+              <path d="M2 10L16 18L30 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="24" cy="8" r="6" fill="#FF4D6A" stroke="#0B1A2E" stroke-width="2"/>
+              <path d="M22 8L23.5 9.5L26.5 6.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="logo-text">
+            <span class="logo-name">SpamShield</span>
+            <span class="logo-badge">AI</span>
+          </div>
+        </div>
+        <p class="logo-subtitle">Intelligent Detection Engine</p>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" id="nav-analyze" data-tooltip="Analyze emails for spam">
+          <div class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+              <rect x="9" y="3" width="6" height="4" rx="1"/>
+              <path d="M9 14l2 2 4-4"/>
+            </svg>
+          </div>
+          <span>Analyze Email</span>
+          <div class="nav-active-indicator"></div>
+        </a>
+        <a href="#" class="nav-item" id="nav-history" data-tooltip="View scan history">
+          <div class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7v5l3 3"/>
+            </svg>
+          </div>
+          <span>Scan History</span>
+        </a>
+        <a href="#" class="nav-item" id="nav-models" data-tooltip="Configure ML models">
+          <div class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <span>Model Config</span>
+        </a>
+        <a href="#" class="nav-item" id="nav-pipeline" data-tooltip="NLP processing pipeline">
+          <div class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M4 6h16M4 12h16M4 18h16"/>
+              <circle cx="8" cy="6" r="2" fill="currentColor"/>
+              <circle cx="16" cy="12" r="2" fill="currentColor"/>
+              <circle cx="10" cy="18" r="2" fill="currentColor"/>
+            </svg>
+          </div>
+          <span>NLP Pipeline</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-stats">
+        <h4 class="stats-title">Session Stats</h4>
+        <div class="stat-row">
+          <span class="stat-label">Emails Scanned</span>
+          <span class="stat-value" id="stat-scanned">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Spam Detected</span>
+          <span class="stat-value stat-danger" id="stat-spam">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Ham Verified</span>
+          <span class="stat-value stat-safe" id="stat-ham">0</span>
+        </div>
+        <div class="stat-mini-bar">
+          <div class="stat-mini-bar-fill" id="stat-bar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="model-badge">
+          <div class="model-dot"></div>
+          <span>BERT-base v2.1</span>
+        </div>
+        <span class="version-tag">v3.2.0</span>
+      </div>
+    </aside>
+
+    <!-- ═══════════════ MAIN CONTENT ═══════════════ -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <h1 class="page-title">Email Analysis</h1>
+          <span class="page-breadcrumb">SpamShield &rsaquo; Analyze Email</span>
+        </div>
+        <div class="top-bar-right">
+          <div class="shortcut-hint" id="shortcut-hint">
+            <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to analyze
+          </div>
+          <button class="btn-icon theme-toggle" id="btn-theme" title="Toggle dark mode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="icon-sun">
+              <circle cx="12" cy="12" r="5"/>
+              <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+            </svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="icon-moon">
+              <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+            </svg>
+          </button>
+          <button class="btn-icon" id="btn-notifications" title="Notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 01-3.46 0"/>
+            </svg>
+            <span class="notification-dot"></span>
+          </button>
+          <div class="user-avatar" id="user-avatar" title="User settings">
+            <span>SH</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content Grid -->
+      <div class="content-grid">
+        <!-- Left Column — Input -->
+        <section class="input-section">
+          <div class="card input-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2 class="card-title">
+                  <span class="title-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20">
+                      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                      <polyline points="22,6 12,13 2,6"/>
+                    </svg>
+                  </span>
+                  Email Content
+                </h2>
+                <span class="card-subtitle">Paste, type, or drag &amp; drop email body for analysis</span>
+              </div>
+              <div class="card-actions">
+                <button class="btn-sm btn-ghost" id="btn-paste" title="Paste from clipboard">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                    <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+                  </svg>
+                  <span>Paste</span>
+                </button>
+                <button class="btn-sm btn-ghost" id="btn-clear" title="Clear input">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16">
+                    <path d="M18 6L6 18M6 6l12 12"/>
+                  </svg>
+                  <span>Clear</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Drag & Drop Zone -->
+            <div class="textarea-wrapper" id="drop-zone">
+              <div class="drop-overlay" id="drop-overlay">
+                <div class="drop-overlay-content">
+                  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48">
+                    <path d="M24 32V16M24 16l-6 6M24 16l6 6"/>
+                    <rect x="6" y="6" width="36" height="36" rx="6" stroke-dasharray="4 3"/>
+                  </svg>
+                  <span>Drop email file here</span>
+                </div>
+              </div>
+              <textarea id="email-input" placeholder="Dear Customer,&#10;&#10;Congratulations! You've been selected as a winner of our exclusive $10,000 prize draw. Click below to claim your reward immediately...&#10;&#10;Paste your email content here to analyze it for spam indicators." spellcheck="false"></textarea>
+              <div class="textarea-footer">
+                <span class="char-count"><span id="char-count">0</span> characters</span>
+                <span class="word-count"><span id="word-count">0</span> words</span>
+              </div>
+            </div>
+
+            <!-- Subject Line -->
+            <div class="subject-input-wrapper">
+              <label class="input-label" for="subject-input">Subject Line <span class="optional-tag">optional</span></label>
+              <input type="text" id="subject-input" class="text-input" placeholder="e.g., You've Won! Claim Your Prize Now" />
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-row">
+              <button class="btn btn-primary btn-glow" id="btn-analyze">
+                <div class="btn-content">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                    <path d="M22 2L11 13"/>
+                    <path d="M22 2L15 22L11 13L2 9L22 2Z"/>
+                  </svg>
+                  <span>Analyze Email</span>
+                </div>
+                <div class="btn-loading" id="btn-loading">
+                  <div class="spinner"></div>
+                  <span>Processing…</span>
+                </div>
+                <div class="btn-ripple"></div>
+              </button>
+              <button class="btn btn-secondary" id="btn-sample">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18">
+                  <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                  <polyline points="14,2 14,8 20,8"/>
+                  <line x1="16" y1="13" x2="8" y2="13"/>
+                  <line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+                <span>Load Sample</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- NLP Pipeline Visualization -->
+          <div class="card pipeline-card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <span class="title-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20">
+                    <polyline points="16 18 22 12 16 6"/>
+                    <polyline points="8 6 2 12 8 18"/>
+                  </svg>
+                </span>
+                NLP Processing Pipeline
+              </h2>
+            </div>
+            <div class="pipeline-steps">
+              <div class="pipeline-step" id="step-tokenize" data-tooltip="Splits text into sub-word tokens using BERT WordPiece">
+                <div class="step-icon-wrap">
+                  <div class="step-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <rect x="3" y="3" width="7" height="7" rx="1"/>
+                      <rect x="14" y="3" width="7" height="7" rx="1"/>
+                      <rect x="3" y="14" width="7" height="7" rx="1"/>
+                      <rect x="14" y="14" width="7" height="7" rx="1"/>
+                    </svg>
+                  </div>
+                  <div class="step-pulse"></div>
+                </div>
+                <span class="step-label">Tokenization</span>
+                <span class="step-desc">Sub-word splitting</span>
+              </div>
+              <div class="pipeline-connector">
+                <div class="connector-line"></div>
+                <svg class="connector-arrow" viewBox="0 0 12 12" fill="none" width="12" height="12">
+                  <path d="M2 6h8M7 3l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="pipeline-step" id="step-lemma" data-tooltip="Reduces words to their base/dictionary form">
+                <div class="step-icon-wrap">
+                  <div class="step-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="M4 21V14a8 8 0 1116 0v7"/>
+                      <path d="M8 21v-4a4 4 0 018 0v4"/>
+                    </svg>
+                  </div>
+                  <div class="step-pulse"></div>
+                </div>
+                <span class="step-label">Lemmatization</span>
+                <span class="step-desc">Base form reduction</span>
+              </div>
+              <div class="pipeline-connector">
+                <div class="connector-line"></div>
+                <svg class="connector-arrow" viewBox="0 0 12 12" fill="none" width="12" height="12">
+                  <path d="M2 6h8M7 3l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="pipeline-step" id="step-embed" data-tooltip="Generates 768-dim contextual embeddings via BERT">
+                <div class="step-icon-wrap">
+                  <div class="step-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <circle cx="12" cy="12" r="3"/>
+                      <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+                    </svg>
+                  </div>
+                  <div class="step-pulse"></div>
+                </div>
+                <span class="step-label">Embedding</span>
+                <span class="step-desc">BERT contextual vectors</span>
+              </div>
+              <div class="pipeline-connector">
+                <div class="connector-line"></div>
+                <svg class="connector-arrow" viewBox="0 0 12 12" fill="none" width="12" height="12">
+                  <path d="M2 6h8M7 3l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="pipeline-step" id="step-classify" data-tooltip="Binary classification: Spam vs Ham prediction">
+                <div class="step-icon-wrap">
+                  <div class="step-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+                      <path d="M22 4L12 14.01l-3-3"/>
+                    </svg>
+                  </div>
+                  <div class="step-pulse"></div>
+                </div>
+                <span class="step-label">Classification</span>
+                <span class="step-desc">Spam vs. Ham</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Column — Results -->
+        <section class="results-section" id="results-section">
+          <div class="card results-card" id="results-card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <span class="title-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                  </svg>
+                </span>
+                Analysis Results
+              </h2>
+              <div class="result-badge" id="result-badge">
+                <span>Awaiting Input</span>
+              </div>
+            </div>
+
+            <!-- Scanning Overlay -->
+            <div class="scan-overlay" id="scan-overlay">
+              <div class="scan-ring">
+                <svg viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(59,130,246,0.15)" stroke-width="3"/>
+                  <circle cx="50" cy="50" r="42" fill="none" stroke="url(#scanGrad)" stroke-width="3" stroke-dasharray="66 198" stroke-linecap="round" class="scan-spinner"/>
+                  <defs>
+                    <linearGradient id="scanGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#3B82F6"/>
+                      <stop offset="100%" stop-color="#8B5CF6"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+              <div class="scan-text">
+                <span class="scan-label" id="scan-label">Initializing…</span>
+                <div class="scan-progress-track">
+                  <div class="scan-progress-fill" id="scan-progress"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Verdict -->
+            <div class="verdict-area" id="verdict-area">
+              <div class="verdict-placeholder">
+                <div class="placeholder-animation">
+                  <div class="placeholder-ring"></div>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="placeholder-icon">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                    <polyline points="22,6 12,13 2,6"/>
+                  </svg>
+                </div>
+                <p class="placeholder-text">Enter email content and press<br/><kbd>Ctrl</kbd>+<kbd>Enter</kbd> or click <strong>Analyze</strong></p>
+              </div>
+            </div>
+
+            <!-- Gauge Meter -->
+            <div class="gauge-section" id="gauge-section" style="display:none;">
+              <h3 class="section-subtitle">Spam Probability</h3>
+              <div class="gauge-container">
+                <svg class="gauge-svg" viewBox="0 0 240 140">
+                  <defs>
+                    <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" style="stop-color:#10B981"/>
+                      <stop offset="40%" style="stop-color:#FBBF24"/>
+                      <stop offset="70%" style="stop-color:#F97316"/>
+                      <stop offset="100%" style="stop-color:#EF4444"/>
+                    </linearGradient>
+                    <filter id="glow">
+                      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                      <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
+                  </defs>
+                  <path d="M 30 130 A 90 90 0 0 1 210 130" fill="none" stroke="var(--gauge-track)" stroke-width="16" stroke-linecap="round" class="gauge-bg"/>
+                  <path d="M 30 130 A 90 90 0 0 1 210 130" fill="none" stroke="url(#gaugeGrad)" stroke-width="16" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283" class="gauge-fill" id="gauge-fill" filter="url(#glow)"/>
+                  <line x1="120" y1="130" x2="120" y2="50" stroke="var(--text-primary)" stroke-width="3" stroke-linecap="round" class="gauge-needle" id="gauge-needle" transform="rotate(-90, 120, 130)"/>
+                  <circle cx="120" cy="130" r="8" fill="var(--text-primary)" class="gauge-center"/>
+                  <circle cx="120" cy="130" r="4" fill="var(--bg-card)" class="gauge-center-inner"/>
+                </svg>
+                <div class="gauge-value" id="gauge-value">—</div>
+                <div class="gauge-labels">
+                  <span class="gauge-label safe">Safe</span>
+                  <span class="gauge-label warning">Caution</span>
+                  <span class="gauge-label danger">Spam</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- BERT Confidence Breakdown -->
+            <div class="confidence-section" id="confidence-section" style="display:none;">
+              <h3 class="section-subtitle">BERT Confidence Score</h3>
+              <div class="confidence-bars">
+                <div class="confidence-item">
+                  <div class="confidence-header">
+                    <span class="confidence-label">
+                      <span class="conf-dot spam-dot"></span>
+                      Spam
+                    </span>
+                    <span class="confidence-val" id="conf-spam">0%</span>
+                  </div>
+                  <div class="confidence-track">
+                    <div class="confidence-fill spam-fill" id="conf-spam-bar" style="width:0%"></div>
+                  </div>
+                </div>
+                <div class="confidence-item">
+                  <div class="confidence-header">
+                    <span class="confidence-label">
+                      <span class="conf-dot ham-dot"></span>
+                      Ham (Legitimate)
+                    </span>
+                    <span class="confidence-val" id="conf-ham">0%</span>
+                  </div>
+                  <div class="confidence-track">
+                    <div class="confidence-fill ham-fill" id="conf-ham-bar" style="width:0%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Feature Importance -->
+              <div class="features-grid" id="features-grid">
+                <h3 class="section-subtitle">Key Spam Indicators</h3>
+                <div class="feature-chips" id="feature-chips"></div>
+              </div>
+            </div>
+
+            <!-- Token / Lemma Insights -->
+            <div class="insights-section" id="insights-section" style="display:none;">
+              <div class="insights-grid">
+                <div class="insight-card" id="insight-tokens">
+                  <div class="insight-header">
+                    <div class="insight-icon tokenize-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="3" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1"/>
+                      </svg>
+                    </div>
+                    <div>
+                      <h4 class="insight-title">Tokenization</h4>
+                      <span class="insight-meta" id="token-count">0 tokens</span>
+                    </div>
+                  </div>
+                  <div class="token-preview" id="token-preview"></div>
+                </div>
+                <div class="insight-card" id="insight-lemmas">
+                  <div class="insight-header">
+                    <div class="insight-icon lemma-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M4 21V14a8 8 0 1116 0v7"/>
+                        <path d="M8 21v-4a4 4 0 018 0v4"/>
+                      </svg>
+                    </div>
+                    <div>
+                      <h4 class="insight-title">Lemmatization</h4>
+                      <span class="insight-meta" id="lemma-count">0 lemmas</span>
+                    </div>
+                  </div>
+                  <div class="lemma-preview" id="lemma-preview"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
